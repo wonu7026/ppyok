@@ -926,10 +926,19 @@ pet.addEventListener('pointercancel',()=>{clearTimeout(lpT);dragging=false;longP
 pet.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ring?closeRing():openRing();}});
 let RING=[];
 function ringItems(){const m=P.mods.filter(k=>MODS[k]).slice(0,MODMAX);return [...m.map(k=>[k,MODS[k][2]]),['set','설정']];}
+function ringFit(cx,cy,dir0,R0,sp0,n,s){const W=innerWidth,H=innerHeight,M=36,G=68;
+ const lay=(dir,R,sp)=>{const pts=[];let pen=0;for(let i=0;i<n;i++){const a=n>1?dir-sp/2+sp*i/(n-1):dir;let x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);const X=Math.max(M,Math.min(W-M,x)),Y=Math.max(M,Math.min(H-M,y));pen+=Math.hypot(X-x,Y-y)*4;pts.push([X,Y]);}
+  for(let i=0;i<n;i++){for(let j=i+1;j<n;j++){const d=Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1]);if(d<G)pen+=(G-d)*12;}const d=Math.hypot(pts[i][0]-cx,pts[i][1]-cy);if(d<s/2+34)pen+=(s/2+34-d)*12;}
+  return [pen+Math.abs(dir-dir0)*6+(R-R0)*.4+Math.abs(sp-sp0)*10,pts];};
+ let best=lay(dir0,R0,sp0);if(best[0]<1)return best[1];
+ for(let dd=-1.6;dd<=1.6001;dd+=.1)for(let R=R0;R<=R0+90;R+=15)for(let k=0;k<4;k++){const sp=Math.max(Math.PI*.5,sp0*(1-k*.13));const c=lay(dir0+dd,R,sp);if(c[0]<best[0])best=c;}
+ if(best[0]>200){const pts=[],col=cx<W/2?1:-1,gap=G;let x=cx+col*(s/2+48),y0=Math.max(M,Math.min(H-M-(n-1)*gap,cy-(n-1)*gap/2));x=Math.max(M,Math.min(W-M,x));for(let i=0;i<n;i++)pts.push([x,y0+i*gap]);const c=[0,pts];if(Math.min(...pts.map(p=>p[1]))>=M&&Math.max(...pts.map(p=>p[1]))<=H-M)return pts;}
+ return best[1];}
 function openRing(){if(cur)closeSheet();RING=ringItems();ring=true;draw('pop');const s=P.size,cx=pos.x+s/2,cy=pos.y+s/2;
  const base=cx<innerWidth/2?0:Math.PI,up=cy>innerHeight*0.68,dn=cy<innerHeight*0.32,b=up?(base?0.6:-0.6):dn?(base?-0.6:0.6):0,dir=base+b,n=RING.length,R=Math.max(118+Math.max(0,n-5)*16,s+60),spread=Math.PI*(0.9+Math.max(0,n-5)*0.08);
  const R0=$('ring');R0.querySelectorAll('.rb').forEach(b=>b.remove());
- RING.forEach(([k,n],i)=>{const a=dir-spread/2+spread*i/(RING.length-1);let x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);x=Math.max(34,Math.min(innerWidth-34,x));y=Math.max(34,Math.min(innerHeight-34,y));
+ const PTS=ringFit(cx,cy,dir,R,spread,n,s);
+ RING.forEach(([k,n],i)=>{const [x,y]=PTS[i];
   const b=document.createElement('button');b.className='rb hit';b.style.left=x+'px';b.style.top=y+'px';b.style.transitionDelay=(i*30)+'ms';b.innerHTML=ic(k)+n;
   b.onclick=()=>{closeRing();k==='quick'?openQuick():panel(k);};R0.appendChild(b);});
  R0.classList.add('on');R0.setAttribute('aria-hidden','false');setPassthrough(false);}
