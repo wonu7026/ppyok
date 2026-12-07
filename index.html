@@ -247,6 +247,8 @@ html.ov #quick.on{transform:none;opacity:1;pointer-events:auto}
 html.ov #ring .dim{display:none}
 html.ov #ring{pointer-events:none}html.ov #ring .rb{pointer-events:auto}
 </style>
+<div id="trash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+<style>#trash{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);width:58px;height:58px;margin-left:-29px;border-radius:50%;z-index:39;display:grid;place-items:center;background:rgba(30,26,23,.55);color:#fff;border:2px solid rgba(255,255,255,.85);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transform:scale(.6) translateY(16px);pointer-events:none;transition:transform .18s cubic-bezier(.3,1.5,.5,1),opacity .15s,background .15s}#trash svg{width:24px;height:24px}#trash.on{opacity:1;transform:none}#trash.hot{transform:scale(1.28);background:#E5383B;border-color:#fff}#pet.trashing{transform:scale(.55);opacity:.8;transition:transform .15s}#pet.gone{transform:scale(0)!important;opacity:0!important;transition:transform .22s ease-in,opacity .22s}html.ov #trash{display:none}</style>
 <div id="quick" class="hit"><form id="qForm" class="row"><input class="in" id="qIn" autocomplete="off" placeholder="점심 9000 · 내일 3시 치과 · 아무 메모" aria-label="빠른 입력"><button class="btn y" type="submit">저장</button></form><div id="qPrev"></div></div>
 <div id="toast" role="status"></div>
 <style>#addDone{position:fixed;left:50%;top:30%;transform:translate(-50%,-10px) scale(.95);opacity:0;pointer-events:none;z-index:90;background:#1E1A17;color:#fff;border-radius:22px;padding:18px 22px;width:min(320px,calc(100% - 32px));text-align:center;transition:.25s;display:flex;flex-direction:column;gap:6px}#addDone.on{opacity:1;transform:translate(-50%,0) scale(1)}#addDone b{font-family:Jua;font-weight:400;font-size:22px;color:#FFD84D}#addDone span{font-size:14px;opacity:.9;overflow-wrap:anywhere}#addDone small{font-size:12px;opacity:.7}</style>
@@ -625,6 +627,7 @@ function vCloset(){const xs=Object.entries(ACC).filter(([k,a])=>a.x),bs=Object.e
 function vSet(){return `<div class="lbl">위젯에 표시할 기능 <span style="font-weight:400">· 최대 ${MODMAX}개, 설정은 항상 끝에</span></div><div class="lst" id="modList">${modRows()}</div>
  <div class="lbl">내 친구 고르기</div><div class="grid">${Object.entries(CH).map(([k,c])=>petPick(k,P.acc,P.ch===k,`data-ch="${k}"`)+`${c.n} · ${c.a}</button>`).join('')}</div>
  <button class="btn y" data-open="closet">뾱이 옷장 열기</button>
+ ${ov?'':`<div class="lbl">화면 위 뾱이</div><div class="note">${P.hidePet?'지금 숨겨져 있어요.':'뾱이를 꾹 누른 채 아래 ✕로 끌어 놓으면 숨길 수 있어요.'}<div style="margin-top:8px"><button class="btn ${P.hidePet?'y':'g'}" data-act="petvis">${P.hidePet?'뾱이 다시 보이기':'뾱이 숨기기'}</button></div></div>`}
  <div class="lbl">크기 <span id="szV">${P.size}px</span></div><input class="rng" type="range" min="40" max="80" value="${P.size}" id="szR" aria-label="크기">
  <div class="lbl">쉴 때 투명도 <span id="opV">${Math.round(P.op*100)}%</span></div><input class="rng" type="range" min="20" max="100" value="${Math.round(P.op*100)}" id="opR" aria-label="쉴 때 투명도">
  <div class="lbl">저장과 동기화</div><div class="note" id="syncN">${esc(syncNote)}</div>
@@ -817,6 +820,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-open],[dat
  if(d.note){openNote(d.note);return;}if(d.ntool){noteTool(d.ntool);return;}if(d.mf!==undefined){mFolder=d.mf;panel('memo',true);return;}
  if(d.tip){toast(d.tip);return;}
  if(d.stp){statP=d.stp;renderDash();if(cur==='stat')panel('stat',true);return;}
+ if(d.act==='petvis'){P.hidePet=!P.hidePet;savePrefs();applyPetVis();panel('set',true);toast(P.hidePet?'뾱이를 숨겼어요':'뾱이가 다시 나왔어요. 뾱!');if(!P.hidePet)boing();return;}
  if(d.act==='report'){reportCard().catch(()=>toast('리포트 카드를 만들지 못했어요'));return;}
  if(d.act==='latemv'){const td=today();let n=0;for(const x of D.todos)if(!x.done&&x.date<td){x.date=td;x.notified=false;n++;}save();toast(`밀린 일 ${n}개를 오늘로 옮겼어요`);boing();return;}
  if(d.act==='newnote'){const x={id:uid(),text:'',ts:Date.now(),pin:false,folder:mFolder||''};D.memos.unshift(x);openNote(x.id);return;}
@@ -896,19 +900,28 @@ function snap(){const s=P.size,cx=pos.x+s/2;const x=cx<innerWidth/2?8:innerWidth
 function perch(){if(ov)return;setTimeout(()=>{const r=$('sheet').getBoundingClientRect();if(!$('sheet').classList.contains('on'))return;perched=true;place(r.right-P.size-22,Math.max(4,r.top-P.size*0.72));},360);}
 function unperch(){if(ov)return;if(perched){perched=false;home();}}
 let dragging=false,down=null,lastTap=0,tapT=0,wb=null;
-pet.addEventListener('pointerdown',e=>{e.preventDefault();pet.setPointerCapture(e.pointerId);wake();down={x:e.clientX,y:e.clientY,sx:e.screenX,sy:e.screenY,px:pos.x,py:pos.y,t:Date.now()};
+let lpT=0,longP=false,overTrash=false;
+function trashOn(){if(ov)return;$('trash').classList.add('on');}
+function trashOff(){$('trash').classList.remove('on','hot');pet.classList.remove('trashing');overTrash=false;}
+function trashHit(){const r=$('trash').getBoundingClientRect(),cx=pos.x+P.size/2,cy=pos.y+P.size/2,tx=r.left+r.width/2,ty=r.top+r.height/2;return Math.hypot(cx-tx,cy-ty)<Math.max(56,r.width);}
+function hidePet(){P.hidePet=true;savePrefs();pet.classList.add('gone');try{navigator.vibrate?.(20);}catch(e){}setTimeout(()=>{applyPetVis();pet.classList.remove('gone');P.pos=null;savePrefs();},240);toast('뾱이를 숨겼어요. 설정에서 다시 꺼낼 수 있어요');}
+function applyPetVis(){const h=!ov&&P.hidePet;pet.style.display=h?'none':'';if(h){closeRing();}else home();}
+pet.addEventListener('pointerdown',e=>{e.preventDefault();pet.setPointerCapture(e.pointerId);wake();down={x:e.clientX,y:e.clientY,sx:e.screenX,sy:e.screenY,px:pos.x,py:pos.y,t:Date.now()};longP=false;clearTimeout(lpT);
+ if(!ov)lpT=setTimeout(()=>{if(down&&!dragging){longP=true;closeRing();draw('grab');pet.classList.add('drag');trashOn();try{navigator.vibrate?.(12);}catch(e){}}},450);
  if(ov&&desk)desk.window.getBounds().then(b=>{wb=b;}).catch(()=>{wb=null;});});
 let raf=0;
 pet.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
- if(!dragging&&Math.hypot(dx,dy)>6){dragging=true;pet.classList.add('drag');draw('grab');closeRing();}
+ if(!dragging&&Math.hypot(dx,dy)>6){dragging=true;clearTimeout(lpT);pet.classList.add('drag');draw('grab');closeRing();trashOn();}
  if(!dragging)return;
  if(ov&&desk){if(!wb)return;const nx=Math.round(wb.x+e.screenX-down.sx),ny=Math.round(wb.y+e.screenY-down.sy);cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>desk.window.setBounds({x:nx,y:ny,px:pos.x,py:pos.y,ps:P.size}).catch(()=>{}));}
- else place(down.px+dx,down.py+dy);});
-pet.addEventListener('pointerup',e=>{if(!down)return;const was=dragging;dragging=false;pet.classList.remove('drag');down=null;
+ else{place(down.px+dx,down.py+dy);const h=trashHit();if(h!==overTrash){overTrash=h;$('trash').classList.toggle('hot',h);pet.classList.toggle('trashing',h);if(h)try{navigator.vibrate?.(8);}catch(e){}}}});
+pet.addEventListener('pointerup',e=>{if(!down)return;clearTimeout(lpT);const was=dragging,lp=longP,hit=overTrash;dragging=false;longP=false;pet.classList.remove('drag');down=null;trashOff();
+ if(hit&&!ov){draw('');hidePet();return;}
+ if(lp&&!was){draw('');wake();return;}
  if(was){draw('');if(ov&&desk){cancelAnimationFrame(raf);setTimeout(()=>window.PpyokDesktop.settle({px:pos.x,py:pos.y,ps:P.size}).then(r=>{if(r){petLocal={x:r.lx,y:r.ly};place(r.lx,r.ly);}}).catch(()=>{}),60);}else{if(perched){perched=false;closeSheet();}snap();}wake();return;}
  const now=Date.now();if(now-lastTap<300){clearTimeout(tapT);lastTap=0;openQuick();return;}
  lastTap=now;tapT=setTimeout(()=>{ring?closeRing():openRing();},280);});
-pet.addEventListener('pointercancel',()=>{dragging=false;down=null;pet.classList.remove('drag');draw('');});
+pet.addEventListener('pointercancel',()=>{clearTimeout(lpT);dragging=false;longP=false;down=null;pet.classList.remove('drag');trashOff();draw('');});
 pet.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ring?closeRing():openRing();}});
 let RING=[];
 function ringItems(){const m=P.mods.filter(k=>MODS[k]).slice(0,MODMAX);return [...m.map(k=>[k,MODS[k][2]]),['set','설정']];}
@@ -967,7 +980,7 @@ if(window.PpyokDesktop&&!ov){
 }
 
 /* ---------- 시작 ---------- */
-applyPet();logo();if(applyFixed())ls.set('ppyok.data',D);render();draw('');home();wake();route();syncAlarms();
+applyPet();logo();if(applyFixed())ls.set('ppyok.data',D);render();draw('');home();applyPetVis();wake();route();syncAlarms();
 if(window.PpyokDesktop||AND)document.querySelectorAll('[data-web-only]').forEach(x=>x.remove());
 $('guideT').innerHTML=ic('guide')+'설정 방법';$('guideX').onclick=closeGuide;$('guideOk').onclick=closeGuide;
 if(!(window.PpyokDesktop&&!window.PpyokDesktop.overlay))setTimeout(()=>showGuide(false),700);
