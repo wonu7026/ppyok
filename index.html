@@ -162,7 +162,7 @@ html.ov #sheet.sized{width:var(--pw);height:var(--ph);max-height:calc(100vh - 12
 .grip{position:absolute;left:50%;top:6px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--line);cursor:ns-resize;touch-action:none;z-index:2}
 .grip::before{content:'';position:absolute;inset:-12px -20px}
 @media(min-width:900px){.grip{left:6px;top:6px;margin:0;width:16px;height:16px;background:none;border-left:3px solid var(--line);border-top:3px solid var(--line);border-radius:6px 0 0 0;cursor:nwse-resize}}
-html.ov .grip{display:none}
+html.ov .grip{left:auto;top:auto;right:3px;bottom:3px;margin:0;width:22px;height:22px;background:none;border:0;border-right:3px solid var(--sub);border-bottom:3px solid var(--sub);border-radius:0 0 10px 0;cursor:nwse-resize;opacity:.7}html.ov .grip:hover{opacity:1}html.ov #sheet.pl .grip{right:auto;left:3px;border-right:0;border-left:3px solid var(--sub);border-radius:0 0 0 10px;cursor:nesw-resize}#sheet.rs{transition:none!important;user-select:none}@media(max-width:899px){html:not(.ov) #shSz{display:none}}.modMore summary{cursor:pointer;list-style:none;padding:10px 12px;border-radius:14px;background:var(--soft);font-weight:700;font-size:14px;color:var(--sub)}.modMore summary::-webkit-details-marker{display:none}.modMore[open] summary{margin-bottom:8px}.modMore .lst{gap:6px}
 .nt{cursor:pointer}
 .fold{background:var(--card);border-radius:16px;padding:4px 8px}.fold summary{display:flex;justify-content:space-between;align-items:center;padding:8px 6px;font-weight:700;cursor:pointer;list-style:none}.fold summary small{font-weight:400;color:var(--sub)}.fold .lst{padding-bottom:6px}.fold .it{background:var(--bg)}.nt b{font-weight:700}
 textarea.ntx{flex:1;min-height:240px;resize:none;font-size:16px;line-height:1.75;padding:14px}
@@ -748,7 +748,7 @@ function pmode(){return ov?'ov':innerWidth>=900?'desk':'mob';}
 function sizeOf(k){const v=(P.psz||{})[k];return v||(k==='note'?'l':ov?'s':'');}
 function dims(k){const v=sizeOf(k),m=pmode(),H=innerHeight,W=innerWidth;if(!v)return null;
  if(typeof v==='object')return {w:v.w,h:v.h};
- if(m==='ov')return {s:{w:300,h:460},m:{w:400,h:580},l:{w:600,h:760}}[v];
+ if(m==='ov')return {s:{w:300,h:420},m:{w:380,h:540},l:{w:480,h:660}}[v];
  if(m==='desk')return {s:{w:360,h:Math.round(H*.55)},m:{w:460,h:Math.round(H*.78)},l:{w:Math.min(820,W-48),h:H-48}}[v];
  return {s:{w:W,h:Math.round(H*.45)},m:{w:W,h:Math.round(H*.72)},l:{w:W,h:Math.round(H*.95)}}[v];}
 function applySize(k){const sh=$('sheet'),d=dims(k);if(!d){sh.classList.remove('sized');return;}
@@ -758,13 +758,15 @@ function applySize(k){const sh=$('sheet'),d=dims(k);if(!d){sh.classList.remove('
  setDims(d);}
 function setDims(d){const sh=$('sheet');if(!d){sh.classList.remove('sized');return;}const w=Math.min(d.w,ov?innerWidth-98:innerWidth),h=Math.min(d.h,innerHeight-(ov?16:8));sh.style.setProperty('--pw',Math.max(260,w)+'px');sh.style.setProperty('--ph',Math.max(220,h)+'px');sh.classList.add('sized');}
 function shrinkOv(){if(ov&&window.PpyokDesktop.resize&&(innerWidth>392||innerHeight>662))window.PpyokDesktop.resize({w:390,h:660,px:pos.x,py:pos.y,ps:P.size}).then(r=>{if(r){petLocal={x:r.lx,y:r.ly};place(r.lx,r.ly);}}).catch(()=>{});}
-function cycleSize(){if(!cur)return;const v=sizeOf(cur),order=['s','m','l'],i=typeof v==='string'?order.indexOf(v):-1,nx=order[(i+1)%3];P.psz=Object.assign({},P.psz,{[cur]:nx});savePrefs();applySize(cur);if(!ov)setTimeout(()=>anchorPop($('sheet'),'s'),0);toast('창 크기: '+SZN[nx]);}
-(()=>{const g=$('shGrip');let st=null;
- g.addEventListener('pointerdown',e=>{if(!cur)return;e.preventDefault();g.setPointerCapture(e.pointerId);const r=$('sheet').getBoundingClientRect();st={r};});
- g.addEventListener('pointermove',e=>{if(!st)return;const m=pmode(),r=st.r;let w=r.width,h=r.height;
-  if(m==='mob')h=Math.round(r.bottom-e.clientY);else{w=Math.round(r.right-e.clientX);h=Math.round(r.bottom-e.clientY);}
-  setDims({w:Math.max(300,w),h:Math.max(240,h)});});
- g.addEventListener('pointerup',()=>{if(!st||!cur){st=null;return;}const r=$('sheet').getBoundingClientRect();P.psz=Object.assign({},P.psz,{[cur]:{w:Math.round(r.width),h:Math.round(r.height)}});savePrefs();st=null;});})();
+function cycleSize(){if(!cur)return;const v=sizeOf(cur),order=['s','m','l'],i=typeof v==='string'?order.indexOf(v):-1,nx=order[(i+1)%3];P.psz=Object.assign({},P.psz,{[cur]:nx});savePrefs();applySize(cur);if(!ov)setTimeout(()=>anchorPop($('sheet'),'s'),0);toast('창 크기: '+SZN[nx]+(pmode()==='mob'?'':' · 모서리를 끌면 원하는 만큼 조절돼요'));}
+(()=>{const g=$('shGrip'),sh=$('sheet');let st=null,busy=false,last=null;
+ const growOv=d=>{if(busy||!window.PpyokDesktop||!window.PpyokDesktop.resize)return;const aw=(screen.availWidth||1600)-20,ah=(screen.availHeight||900)-20,W=Math.min(aw,Math.max(innerWidth,d.w+98)),H=Math.min(ah,Math.max(innerHeight,d.h+16));if(W-innerWidth<3&&H-innerHeight<3)return;busy=true;window.PpyokDesktop.resize({w:W,h:H,px:pos.x,py:pos.y,ps:P.size}).then(r=>{if(r){petLocal={x:r.lx,y:r.ly};place(r.lx,r.ly);}setTimeout(()=>{busy=false;if(last){setDims(last);anchorPop(sh,'s');}},40);}).catch(()=>{busy=false;});};
+ g.addEventListener('pointerdown',e=>{if(!cur)return;e.preventDefault();e.stopPropagation();g.setPointerCapture(e.pointerId);const r=sh.getBoundingClientRect();st={r,sx:e.screenX,sy:e.screenY,side:sh.classList.contains('pl')?-1:1};sh.classList.add('rs');});
+ g.addEventListener('pointermove',e=>{if(!st)return;const m=pmode(),r=st.r,dx=e.screenX-st.sx,dy=e.screenY-st.sy;let w=r.width,h=r.height;
+  if(m==='mob')h=r.height-dy;else if(m==='desk'){w=r.width-dx;h=r.height-dy;}else{w=r.width+st.side*dx;h=r.height+2*dy;}
+  last={w:Math.max(m==='ov'?260:300,Math.round(w)),h:Math.max(220,Math.round(h))};if(m==='ov')growOv(last);setDims(last);if(m==='ov')anchorPop(sh,'s');});
+ const end=()=>{if(!st)return;sh.classList.remove('rs');if(cur){const r=sh.getBoundingClientRect();P.psz=Object.assign({},P.psz,{[cur]:{w:Math.round(r.width),h:Math.round(r.height)}});savePrefs();}st=null;last=null;};
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);})();
 
 /* ---------- 메모 (짧은 메모 + 긴 노트) ---------- */
 let noteId=null,mQ='',mFolder='',nTimer=0;
@@ -825,7 +827,9 @@ document.addEventListener('keydown',e=>{if(e.target.id==='nTx'&&e.key==='Enter'&
 
 /* ---------- 위젯 기능 고르기 ---------- */
 function modRows(){const on=P.mods.filter(k=>MODS[k]),off=Object.keys(MODS).filter(k=>!on.includes(k));
- return [...on,...off].map(k=>{const sel=on.includes(k),i=on.indexOf(k);return `<div class="it" style="align-items:center;padding:8px 10px"><button class="ck${sel?' on':''}" data-mod="${k}" aria-label="${MODS[k][0]} ${sel?'빼기':'넣기'}">${sel?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E1A17" stroke-width="3.5" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>':''}</button><span style="width:26px;height:26px;flex:none">${ic(MODS[k][1])}</span><div class="tx" style="font-size:14px">${MODS[k][0]}</div>${sel?`<button class="del" data-mup="${k}" aria-label="위로" ${i===0?'disabled':''}>↑</button><button class="del" data-mdn="${k}" aria-label="아래로" ${i===on.length-1?'disabled':''}>↓</button>`:''}</div>`;}).join('');}
+ const row=k=>{const sel=on.includes(k),i=on.indexOf(k);return `<div class="it" style="align-items:center;padding:8px 10px"><button class="ck${sel?' on':''}" data-mod="${k}" aria-label="${MODS[k][0]} ${sel?'빼기':'넣기'}">${sel?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E1A17" stroke-width="3.5" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>':''}</button><span style="width:26px;height:26px;flex:none">${ic(MODS[k][1])}</span><div class="tx" style="font-size:14px">${MODS[k][0]}</div>${sel?`<button class="del" data-mup="${k}" aria-label="위로" ${i===0?'disabled':''}>↑</button><button class="del" data-mdn="${k}" aria-label="아래로" ${i===on.length-1?'disabled':''}>↓</button>`:''}</div>`;};
+ return on.map(row).join('')+(off.length?`<details class="modMore"${modMore?' open':''}><summary>＋ 기능 더 넣기 · ${off.length}개</summary><div class="lst">${off.map(row).join('')}</div></details>`:'');}
+let modMore=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('modMore'))modMore=e.target.open;},true);
 function modToggle(k){let m=P.mods.filter(x=>MODS[x]);if(m.includes(k))m=m.filter(x=>x!==k);else{if(m.length>=MODMAX){toast(`최대 ${MODMAX}개까지 고를 수 있어요`);return;}m.push(k);}P.mods=m;savePrefs();const l=$('modList');if(l)l.innerHTML=modRows();}
 function modMove(k,d){const m=P.mods.filter(x=>MODS[x]),i=m.indexOf(k),j=i+d;if(i<0||j<0||j>=m.length)return;[m[i],m[j]]=[m[j],m[i]];P.mods=m;savePrefs();const l=$('modList');if(l)l.innerHTML=modRows();}
 
@@ -963,7 +967,7 @@ function qPreview(){const p=parse($('qIn').value);const k=qKind||(p&&p.kind);
  return shown;}
 function anchorPop(el,v){if(!ov||!pos)return;const s=P.size,w=el.offsetWidth,h=el.offsetHeight,left=pos.x+s/2<innerWidth/2;
  let x=left?pos.x+s+10:pos.x-10-w;x=Math.max(6,Math.min(innerWidth-w-6,x));let y=pos.y+s/2-h/2;y=Math.max(6,Math.min(innerHeight-h-6,y));
- const st=document.documentElement.style;st.setProperty('--'+v+'x',x+'px');st.setProperty('--'+v+'y',y+'px');st.setProperty('--'+v+'o',(left?'left ':'right ')+Math.round(pos.y+s/2-y)+'px');}
+ const st=document.documentElement.style;st.setProperty('--'+v+'x',x+'px');st.setProperty('--'+v+'y',y+'px');st.setProperty('--'+v+'o',(left?'left ':'right ')+Math.round(pos.y+s/2-y)+'px');if(v==='s')el.classList.toggle('pl',!left);}
 function openQuick(){closeRing();if(cur)closeSheet();qKind=null;$('qIn').value='';qPreview();anchorPop($('quick'),'q');$('quick').classList.add('on');setTimeout(()=>$('qIn').focus(),60);setPassthrough(false);}
 function closeQuick(){$('quick').classList.remove('on');$('qIn').blur();}
 $('qIn').addEventListener('input',()=>{qPreview();anchorPop($('quick'),'q');});
