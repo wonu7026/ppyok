@@ -1,7 +1,7 @@
 {
-  "name": "ppyok-setup-0.2.7.exe",
-  "size": 121695062,
-  "sha256": "739d26e95c59df645cd2e0909694947943b9a19e74da475a619b9a8eb6113eef",
+  "name": "ppyok-setup-0.3.4.exe",
+  "size": 121668339,
+  "sha256": "747b0385e53ccda536521baee1c6005f318e3bfc9cf45d7f4094bac5705f0a8e",
   "chunks": [
     "windows-00.bin",
     "windows-01.bin",
