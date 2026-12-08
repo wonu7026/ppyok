@@ -373,6 +373,7 @@ function commit(p){if(!p)return;
  else if(p.kind==='link'){const L=Object.assign({},p);delete L.kind;L.id=uid();L.ts=Date.now();D.links.unshift(L);}
  else D.memos.unshift({id:uid(),text:p.text,ts:Date.now(),pin:false});
  save();toast(`뾱! ${KN[p.kind]}에 넣었어요`);boing();}
+function copyText(t){const fb=()=>{try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok;}catch(e){return false;}};return new Promise((res,rej)=>{const done=()=>res(true),fail=()=>fb()?res(true):rej(new Error('copy'));try{if(navigator.clipboard&&window.isSecureContext!==false)navigator.clipboard.writeText(t).then(done,fail);else fail();}catch(e){fail();}});}
 window.__ppyokParse=parse;
 /* 앱 밖(떠 있는 뾱이 입력창)에서 적은 내용 받아 넣기 */
 function takePending(){if(!AND||typeof AND.takePending!=='function')return 0;let L=[];try{L=JSON.parse(AND.takePending()||'[]');}catch(e){return 0;}if(!Array.isArray(L)||!L.length)return 0;let n=0,last=null;
@@ -832,7 +833,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-open],[dat
  if(d.mmon){const v=+d.mmon,cm=today().slice(0,7);mMon=v?mShift(mMon||cm,v):cm;mSel=null;mRender();return;}
  if(d.mday){mSel=mSel===d.mday?null:d.mday;mRender();return;}
  if(d.cbdel){delete D.catBudget[d.cbdel];save();return;}
- if(d.act==='paycopy'){const u=location.origin+location.pathname.replace(/index\.html$/,'')+'#pay=';navigator.clipboard?.writeText(u).then(()=>toast('주소를 복사했어요'),()=>toast('복사가 안 돼요. 길게 눌러 선택해 주세요'));return;}
+ if(d.act==='paycopy'){const u=location.origin+location.pathname.replace(/index\.html$/,'')+'#pay=';copyText(u).then(()=>toast('주소를 복사했어요'),()=>toast('복사가 안 돼요. 길게 눌러 선택해 주세요'));return;}
  if(d.act==='loan2fix'){const r=loanCalc(LN.p,parseFloat(LN.r)||0,+LN.n,LN.k).rows[0];mTab='fix';mRender();if($('fxN')){$('fxN').value='대출 상환';$('fxA').value=won(r[1]);$('fxC').value='대출';$('fxN').scrollIntoView({block:'center'});}toast('날짜를 고르고 등록을 눌러 주세요');return;}
  if(d.lked){const x=D.links.find(y=>y.id===d.lked);if(x){lkDraft={raw:x.url,name:x.title,addr:x.addr,edit:x.id};panel('link');}return;}
  if(d.note){openNote(d.note);return;}if(d.ntool){noteTool(d.ntool);return;}if(d.mf!==undefined){mFolder=d.mf;panel('memo',true);return;}
@@ -848,7 +849,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-open],[dat
  if(d.catdel){const first=D.cats.find(c=>c.id!==d.catdel);for(const x of D.todos)if(x.cat===d.catdel)x.cat=first.id;D.cats=D.cats.filter(c=>c.id!==d.catdel);save();panel('todo',true);return;}
  if(d.ccol){catColor=d.ccol;document.querySelectorAll('[data-ccol]').forEach(b=>{const on=b.dataset.ccol===catColor;b.classList.toggle('on',on);b.style.outline=on?'3px solid var(--ink)':'';});return;}
  if(d.ron){const r=D.rems.find(x=>x.id===d.ron);if(r){r.on=!r.on;if(r.on){r.next=nextAt(r,Date.now());if(!r.next){r.on=false;toast('지난 알림이에요');}}save();}return;}
- if(d.lf!==undefined){linkF=d.lf;panel('link',true);return;}if(d.act==='lkcopy'){const l=linkList();navigator.clipboard?.writeText(l.map(x=>`${x.title?x.title+'\n':''}${x.url}`).join('\n\n')).then(()=>toast(`링크 ${l.length}개를 복사했어요`),()=>toast('복사가 안 돼요'));return;}
+ if(d.lf!==undefined){linkF=d.lf;panel('link',true);return;}if(d.act==='lkcopy'){const l=linkList();copyText(l.map(x=>`${x.title?x.title+'\n':''}${x.url}`).join('\n\n')).then(()=>toast(`링크 ${l.length}개를 복사했어요`),()=>toast('복사가 안 돼요'));return;}
  if(d.mod){modToggle(d.mod);return;}if(d.mup){modMove(d.mup,-1);return;}if(d.mdn){modMove(d.mdn,1);return;}
  if(d.sck){const x=D.shop.find(x=>x.id===d.sck);if(x){x.done=!x.done;save();}return;}
  if(d.hck){const td=today(),l=D.hlog[td]||[];D.hlog[td]=l.includes(d.hck)?l.filter(x=>x!==d.hck):[...l,d.hck];if(!l.includes(d.hck))boing();save();return;}
@@ -859,7 +860,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-open],[dat
  else if(d.del){const [c,id]=d.del.split(':');D[c]=D[c].filter(x=>x.id!==id);save();if(c==='memos'&&cur==='note'&&id===noteId){noteId=null;panel('memo');toast('메모를 지웠어요');}}
  else if(d.ck){const x=D.todos.find(x=>x.id===d.ck);if(x){x.done=!x.done;if(x.done)boing();save();}}
  else if(d.pin){const x=D.memos.find(x=>x.id===d.pin);if(x){x.pin=!x.pin;save();}}
- else if(d.copy){const x=D.memos.find(x=>x.id===d.copy);if(x)navigator.clipboard?.writeText(x.text).then(()=>toast('복사했어요'),()=>toast('복사가 안 돼요. 길게 눌러 선택해 주세요'));}
+ else if(d.copy){const x=D.memos.find(x=>x.id===d.copy);if(x)copyText(x.text).then(()=>toast('복사했어요'),()=>toast('복사가 안 돼요. 길게 눌러 선택해 주세요'));}
  else if(d.cat){const isIn=mType==='in'&&cur==='money';if(isIn)mICat=d.cat;else mCat=d.cat;const v=isIn?mICat:mCat;document.querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('on',b.dataset.cat===v));}
  else if(d.ch){P.ch=d.ch;savePrefs();applyPet();logo();panel('set',true);document.querySelectorAll('[data-ch]').forEach(b=>b.classList.toggle('on',b.dataset.ch===P.ch));}
  else if(d.acc){P.acc=d.acc;savePrefs();applyPet();logo();panel('closet');}
