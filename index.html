@@ -374,6 +374,23 @@ function commit(p){if(!p)return;
  else D.memos.unshift({id:uid(),text:p.text,ts:Date.now(),pin:false});
  save();toast(`뾱! ${KN[p.kind]}에 넣었어요`);boing();}
 window.__ppyokParse=parse;
+/* 앱 밖(떠 있는 뾱이 입력창)에서 적은 내용 받아 넣기 */
+function takePending(){if(!AND||typeof AND.takePending!=='function')return 0;let L=[];try{L=JSON.parse(AND.takePending()||'[]');}catch(e){return 0;}if(!Array.isArray(L)||!L.length)return 0;let n=0,last=null;
+ for(const it of L){const t=String((it&&it.text)||'').trim().slice(0,2000);if(!t)continue;let p=parse(t);if(!p)continue;const k=it.kind||'auto';
+  if(k==='memo')p={kind:'memo',text:t};
+  else if(k==='todo'&&p.kind!=='todo')p={kind:'todo',text:t,date:today(),time:''};
+  else if(k==='money'&&!(p.kind==='money'&&p.amt))p={kind:'memo',text:t};
+  if(p.kind==='money'&&!p.amt)p={kind:'memo',text:t};
+  const ts=+it.ts||Date.now();
+  if(p.kind==='money')D.money.unshift({id:uid(),amt:p.amt,cat:p.cat,note:p.note||'',date:dstr(new Date(ts)),ts,src:'bubble'});
+  else if(p.kind==='todo')D.todos.push({id:uid(),text:p.text,date:p.date,time:p.time||'',done:false,notified:false,cat:(D.cats[0]||{}).id,ts});
+  else if(p.kind==='link'){const Lk=Object.assign({},p);delete Lk.kind;Lk.id=uid();Lk.ts=ts;D.links.unshift(Lk);}
+  else D.memos.unshift({id:uid(),text:p.text,ts,pin:false});
+  n++;last=p;}
+ if(n){save();toast(n===1?`뾱! 밖에서 적은 걸 ${KN[last.kind]}에 넣었어요`:`뾱! 밖에서 적은 ${n}개를 나눠 넣었어요`);boing();}
+ return n;}
+window.__ppyokPending=takePending;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)takePending();});
 window.__ppyokShare=t=>{t=String(t||'').trim();if(!t)return;if(/https?:\/\/|naver\.me\//i.test(t)){const L=toLink(t,'');D.links.unshift(L);save();linkF='';panel('link');toast(L.place?`뾱! ${L.title||'장소'}를 ${L.region} 폴더에 담았어요`:'뾱! 링크를 모았어요');boing();}else{openQuick();$('qIn').value=t;qPreview();}};
 
 /* ---------- 홈 ---------- */
@@ -990,7 +1007,7 @@ if(window.PpyokDesktop&&!ov){
 }
 
 /* ---------- 시작 ---------- */
-applyPet();logo();if(applyFixed())ls.set('ppyok.data',D);render();draw('');home();applyPetVis();wake();route();syncAlarms();
+applyPet();logo();if(applyFixed())ls.set('ppyok.data',D);render();draw('');home();applyPetVis();setTimeout(takePending,300);wake();route();syncAlarms();
 if(window.PpyokDesktop||AND)document.querySelectorAll('[data-web-only]').forEach(x=>x.remove());
 $('guideT').innerHTML=ic('guide')+'설정 방법';$('guideX').onclick=closeGuide;$('guideOk').onclick=closeGuide;
 if(!(window.PpyokDesktop&&!window.PpyokDesktop.overlay))setTimeout(()=>showGuide(false),700);
