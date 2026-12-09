@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>뾱 아이폰 설치와 단축어</title><style>body{font:17px/1.8 system-ui;background:#FBF8EE;color:#332b27;max-width:640px;margin:40px auto;padding:24px}h1{font-size:30px}h2{font-size:22px;margin-top:32px}a{color:#684a20}li{margin:12px 0}.btn{display:inline-block;padding:12px 18px;border-radius:14px;background:#FFD84D;color:#332b27;text-decoration:none}code{word-break:break-all;font-size:14px}section{background:white;border-radius:20px;padding:18px;margin:16px 0}</style>
-<h1>아이폰에서도 뾱</h1><p>앱스토어 설치 없이 Safari에서 시작하세요.</p><p><a class="btn" href="../">뾱 열기</a> <a class="btn" href="../#quick">빠른 입력 열기</a></p>
+<h1>아이폰에서도 뾱</h1><p>앱스토어 설치 없이 Safari에서 시작하세요.</p><p><a class="btn" href="../">뾱 열기</a> <a class="btn" href="../#quick">빠른 입력 열기</a> <a class="btn" href="#shortcuts" style="background:#1E1A17;color:#fff">⚡ 단축어 7가지</a></p>
 <section style="border:3px solid #FFD84D"><h2>가장 간단: AssistiveTouch로 빠른 입력</h2>
 <p>어느 화면에서든 회색 동그라미 버튼을 <b>두 번 톡</b> → 입력창에 적기 → 뾱에 바로 저장. 처음 한 번만 3분이면 돼요.</p>
 <ol>
@@ -17,6 +17,159 @@
 <p style="font-size:15px">단축어로 연 뾱은 <b>사파리</b>에 저장돼요. 이 방법을 쓸 거면 홈 화면 아이콘 대신 사파리의 뾱을 주로 쓰세요. 한 번 톡(메뉴)에 '뾱 할 일', '뾱 메모'처럼 <code>#todo</code>, <code>#memo</code> 주소를 여는 단축어를 더 넣으면 부채꼴 메뉴처럼 쓸 수도 있어요.</p>
 <p><a class="btn" href="../#add=%EB%BE%B1%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EB%A9%94%EB%AA%A8">테스트로 저장해 보기</a> <span style="font-size:14px">('뾱 테스트 메모'가 저장돼요)</span></p>
 </section>
+<!-- ===== 뾱 단축어 모음 (2026-12-09) — 다른 스타일에 영향 없게 sc- 접두사만 씀 ===== -->
+<style>
+.sc-wrap{--sc-ink:#1E1A17;--sc-sub:#6E655C;--sc-line:#E8E0CF;--sc-soft:#F6F2E9;--sc-y:#FFD84D;--sc-yk:#FFF1B8;margin:28px 0;font-family:'Noto Sans KR',sans-serif;color:var(--sc-ink)}
+section.sc-wrap{background:transparent;padding:0;border-radius:0}.sc-wrap li{margin:0}.sc-wrap .sc-sub li{margin:2px 0}.sc-wrap code{word-break:normal}
+.sc-wrap h2{font-size:24px;margin:32px 0 6px}
+.sc-lead{color:var(--sc-sub);font-size:15px;line-height:1.7;margin:0 0 14px}
+.sc-warn{background:var(--sc-yk);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.65;margin:0 0 16px}
+.sc-toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 20px}
+.sc-toc a{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--sc-line);text-decoration:none;color:var(--sc-ink);font-size:14px;font-weight:700;min-height:44px}
+.sc-toc a span{font-size:18px}
+.sc-card{background:#fff;border:1px solid var(--sc-line);border-radius:20px;padding:18px;margin:0 0 14px;scroll-margin-top:16px}
+.sc-hd{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+.sc-hd .sc-ic{width:40px;height:40px;border-radius:12px;background:var(--sc-yk);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.sc-hd h3{margin:0;font-size:18px}
+.sc-tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.sc-tag{font-size:12px;padding:3px 9px;border-radius:9px;background:var(--sc-soft);color:var(--sc-sub);font-weight:700}
+.sc-tag.ez{background:#E3F6EA;color:#2E7D4F}.sc-tag.md{background:#FFF1D6;color:#9A6200}
+.sc-when{font-size:14px;color:var(--sc-sub);line-height:1.65;margin:0 0 10px}
+.sc-steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.sc-steps>li{counter-increment:s;position:relative;padding:8px 0 8px 36px;border-top:1px solid var(--sc-soft);font-size:15px;line-height:1.65}
+.sc-steps>li:first-child{border-top:0}
+.sc-steps>li::before{content:counter(s);position:absolute;left:0;top:8px;width:24px;height:24px;border-radius:12px;background:var(--sc-ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sc-steps b{font-weight:700}
+.sc-act{display:inline-block;padding:1px 8px;border-radius:7px;background:var(--sc-soft);font-weight:700;font-size:14px}
+.sc-sub{margin:6px 0 0;padding-left:16px;font-size:14px;color:var(--sc-sub)}
+.sc-copy{display:flex;gap:6px;align-items:center;margin:6px 0 2px}
+.sc-copy code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;background:var(--sc-soft);border-radius:10px;padding:9px 10px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.sc-copy button{flex:none;min-height:40px;padding:0 12px;border-radius:10px;border:0;background:var(--sc-ink);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+.sc-tip{margin:10px 0 0;font-size:13px;color:var(--sc-sub);line-height:1.6;background:var(--sc-soft);border-radius:12px;padding:9px 12px}
+@media(prefers-color-scheme:dark){.sc-wrap{--sc-ink:#F3EEE6;--sc-sub:#B9B0A6;--sc-line:#3A342F;--sc-soft:#2A2521;--sc-yk:#4A3F1C}.sc-card,.sc-toc a{background:#221E1B}.sc-copy button{background:#FFD84D;color:#1E1A17}.sc-steps>li::before{background:#FFD84D;color:#1E1A17}}
+</style>
+
+<section class="sc-wrap" id="shortcuts" aria-labelledby="sc-title">
+<h2 id="sc-title">단축어로 더 빠르게 — 7가지</h2>
+<p class="sc-lead">뾱 앱은 그대로 두고, 아이폰 <b>단축어</b> 앱에서 만들기만 하면 돼요. 필요한 것만 골라 만드세요. 처음이면 <b>①시리</b>와 <b>②공유하기</b>부터 추천해요.</p>
+<div class="sc-warn">⚠️ 단축어로 연 뾱은 <b>사파리</b>에서 열려요. 홈 화면 뾱 앱과 기록이 따로 쌓일 수 있으니, 단축어를 쓴다면 뾱은 <b>사파리에서 쓰는 것으로 통일</b>하세요.</div>
+
+<nav class="sc-toc" aria-label="단축어 목록">
+<a href="#sc-siri"><span>🗣</span>① 시리로 말해서 적기</a>
+<a href="#sc-share"><span>📤</span>② 공유하기 → 뾱</a>
+<a href="#sc-clip"><span>📋</span>③ 복사한 글 넣기</a>
+<a href="#sc-sms"><span>💳</span>④ 카드 문자 → 가계부</a>
+<a href="#sc-rcpt"><span>🧾</span>⑤ 영수증 찍기</a>
+<a href="#sc-btn"><span>🔘</span>⑥ 잠금화면·제어 센터</a>
+<a href="#sc-time"><span>⏰</span>⑦ 시간 맞춰 열기</a>
+</nav>
+
+<article class="sc-card" id="sc-siri">
+<div class="sc-hd"><div class="sc-ic">🗣</div><h3>① "시리야, 뾱" — 말로 적기</h3></div>
+<div class="sc-tags"><span class="sc-tag ez">1분</span><span class="sc-tag">‘뾱 빠른 입력’ 단축어가 있어야 해요</span></div>
+<p class="sc-when">운전 중이거나 손이 바쁠 때. "점심 구천" → 가계부, "내일 세 시 치과" → 할 일.</p>
+<ol class="sc-steps">
+<li>단축어 앱에서 <b>뾱 빠른 입력</b>을 길게 누르기 → <span class="sc-act">이름 변경</span></li>
+<li>이름을 <b>뾱</b>으로 바꾸기</li>
+<li>"시리야, 뾱" → 묻는 말에 적을 내용을 말하기</li>
+</ol>
+<p class="sc-tip">시리가 못 알아들으면 이름을 <b>뾱 메모</b>처럼 두 단어로 바꿔 보세요.</p>
+</article>
+
+<article class="sc-card" id="sc-share">
+<div class="sc-hd"><div class="sc-ic">📤</div><h3>② 공유하기 → 뾱에 담기</h3></div>
+<div class="sc-tags"><span class="sc-tag ez">3분</span></div>
+<p class="sc-when">네이버 지도·인스타·사파리에서 <b>공유</b> → <b>뾱에 담기</b>. 링크는 링크 모음으로, 네이버 지도는 장소 이름·주소까지 채워져요.</p>
+<ol class="sc-steps">
+<li>단축어 앱 → <b>+</b> → 이름 <b>뾱에 담기</b></li>
+<li>위쪽 ⓘ → <span class="sc-act">공유 시트에서 보기</span> 켜기</li>
+<li>동작 추가 <span class="sc-act">URL 인코딩</span> — 입력: <b>단축어 입력</b></li>
+<li>동작 추가 <span class="sc-act">텍스트</span> — 아래 주소를 붙여 넣고, 바로 뒤에 <b>URL 인코딩된 텍스트</b> 변수 넣기
+<div class="sc-copy"><code>https://wonu7026.github.io/ppyok/#add=</code><button type="button" data-sccopy="https://wonu7026.github.io/ppyok/#add=">복사</button></div></li>
+<li>동작 추가 <span class="sc-act">URL 열기</span></li>
+</ol>
+</article>
+
+<article class="sc-card" id="sc-clip">
+<div class="sc-hd"><div class="sc-ic">📋</div><h3>③ 복사한 글 바로 넣기</h3></div>
+<div class="sc-tags"><span class="sc-tag ez">3분</span><span class="sc-tag">뒷면 탭 세 번</span></div>
+<p class="sc-when">카톡 주소, 회의 문구를 복사하고 폰 뒤를 톡톡톡.</p>
+<ol class="sc-steps">
+<li>단축어 앱 → <b>+</b> → 이름 <b>복사한 거 뾱</b></li>
+<li>동작 추가 <span class="sc-act">클립보드 가져오기</span></li>
+<li>동작 추가 <span class="sc-act">URL 인코딩</span></li>
+<li>동작 추가 <span class="sc-act">텍스트</span> — 주소 뒤에 <b>URL 인코딩된 텍스트</b>
+<div class="sc-copy"><code>https://wonu7026.github.io/ppyok/#add=</code><button type="button" data-sccopy="https://wonu7026.github.io/ppyok/#add=">복사</button></div></li>
+<li>동작 추가 <span class="sc-act">URL 열기</span></li>
+<li>설정 → 손쉬운 사용 → 터치 → <b>뒷면 탭</b> → <b>세 번 탭</b> → 복사한 거 뾱</li>
+</ol>
+</article>
+
+<article class="sc-card" id="sc-sms">
+<div class="sc-hd"><div class="sc-ic">💳</div><h3>④ 카드 결제 문자 → 가계부 자동</h3></div>
+<div class="sc-tags"><span class="sc-tag ez">5분</span><span class="sc-tag">자동화</span><span class="sc-tag">애플페이 아닌 카드도 OK</span></div>
+<p class="sc-when">카드 승인 문자가 오면 뾱이 문자를 읽고 금액·가게 이름을 가계부에 적어요. 취소 문자와 해외 결제는 건너뛰어요. 결제할 때마다 사파리가 잠깐 열려요.</p>
+<ol class="sc-steps">
+<li>단축어 앱 아래 <b>자동화</b> → <b>+</b> → <span class="sc-act">메시지</span></li>
+<li><b>메시지에 포함</b>에 <code>승인</code> 입력 → <span class="sc-act">즉시 실행</span> 선택 → 다음</li>
+<li>동작 추가 <span class="sc-act">URL 인코딩</span> — 입력의 <b>단축어 입력</b>을 눌러 <b>내용</b>으로 바꾸기</li>
+<li>동작 추가 <span class="sc-act">텍스트</span> — 아래 주소 바로 뒤에 <b>URL 인코딩된 텍스트</b> 넣기
+<div class="sc-copy"><code>https://wonu7026.github.io/ppyok/#sms=</code><button type="button" data-sccopy="https://wonu7026.github.io/ppyok/#sms=">복사</button></div></li>
+<li>동작 추가 <span class="sc-act">URL 열기</span></li>
+</ol>
+<p class="sc-tip">처음 몇 번은 금액과 가게 이름이 맞게 들어갔는지 확인해 주세요. 이상하게 들어가는 카드사 문자가 있으면 알려 주세요. 카드사가 문자 대신 <b>앱 알림</b>만 보내면 이 방법은 안 돼요. 문자 내용은 아이폰 안에서만 처리돼요.</p>
+</article>
+
+<article class="sc-card" id="sc-rcpt">
+<div class="sc-hd"><div class="sc-ic">🧾</div><h3>⑤ 영수증 찍어서 금액 넣기</h3></div>
+<div class="sc-tags"><span class="sc-tag md">5분</span></div>
+<p class="sc-when">종이 영수증을 찍으면 합계 금액을 찾아 가계부에.</p>
+<ol class="sc-steps">
+<li>단축어 앱 → <b>+</b> → 이름 <b>영수증 뾱</b></li>
+<li>동작 추가 <span class="sc-act">사진 찍기</span> → <span class="sc-act">이미지에서 텍스트 추출</span></li>
+<li>동작 추가 <span class="sc-act">일치하는 항목 찾기</span>
+<div class="sc-copy"><code>(합계|결제금액|받을금액)\D*([\d,]+)</code><button type="button" data-sccopy="(합계|결제금액|받을금액)\D*([\d,]+)">복사</button></div>
+<ul class="sc-sub"><li><span class="sc-act">일치하는 항목에서 그룹 가져오기</span> → 2번 그룹</li><li><span class="sc-act">텍스트 대치</span> → <code>,</code>를 빈칸으로</li></ul></li>
+<li>동작 추가 <span class="sc-act">텍스트</span>
+<div class="sc-copy"><code>https://wonu7026.github.io/ppyok/#pay=금액&amp;note=영수증</code><button type="button" data-sccopy="https://wonu7026.github.io/ppyok/#pay=금액&amp;note=영수증">복사</button></div></li>
+<li>동작 추가 <span class="sc-act">URL 열기</span></li>
+</ol>
+</article>
+
+<article class="sc-card" id="sc-btn">
+<div class="sc-hd"><div class="sc-ic">🔘</div><h3>⑥ 잠금화면·제어 센터에서 바로</h3></div>
+<div class="sc-tags"><span class="sc-tag ez">1분</span><span class="sc-tag">‘뾱 빠른 입력’ 필요</span></div>
+<p class="sc-when">잠금 풀자마자 바로 적기. 셋 중 편한 곳 하나만 해도 돼요.</p>
+<ol class="sc-steps">
+<li><b>제어 센터</b>: 오른쪽 위에서 쓸어내리기 → 왼쪽 위 <b>+</b> → <span class="sc-act">컨트롤 추가</span> → 단축어 → 뾱 빠른 입력</li>
+<li><b>잠금화면</b>: 잠금화면 길게 누르기 → <span class="sc-act">사용자화</span> → 아래 손전등·카메라 버튼을 뾱 빠른 입력으로</li>
+<li><b>동작 버튼</b>(있는 기종): 설정 → 동작 버튼 → 단축어 → 뾱 빠른 입력</li>
+</ol>
+<p class="sc-tip">메뉴 이름은 iOS 버전에 따라 조금 다를 수 있어요.</p>
+</article>
+
+<article class="sc-card" id="sc-time">
+<div class="sc-hd"><div class="sc-ic">⏰</div><h3>⑦ 시간 맞춰 자동으로 열기</h3></div>
+<div class="sc-tags"><span class="sc-tag ez">2분</span><span class="sc-tag">자동화</span></div>
+<p class="sc-when">아침엔 오늘 할 일, 밤엔 오늘 기록을 자동으로 보여 줘요.</p>
+<ol class="sc-steps">
+<li>단축어 앱 아래 <b>자동화</b> → <b>+</b> → <span class="sc-act">특정 시간</span> → 오전 8:00, 매일 → <span class="sc-act">즉시 실행</span></li>
+<li>동작 추가 <span class="sc-act">URL 열기</span>
+<div class="sc-copy"><code>https://wonu7026.github.io/ppyok/#todo</code><button type="button" data-sccopy="https://wonu7026.github.io/ppyok/#todo">복사</button></div></li>
+<li>같은 방법으로 오후 10:00 하나 더 → URL 열기
+<div class="sc-copy"><code>https://wonu7026.github.io/ppyok/?app</code><button type="button" data-sccopy="https://wonu7026.github.io/ppyok/?app">복사</button></div></li>
+</ol>
+</article>
+</section>
+<script>
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-sccopy]');if(!b)return;var t=b.getAttribute('data-sccopy');
+ function ok(){var o=b.textContent;b.textContent='복사됨 ✓';setTimeout(function(){b.textContent=o},1400);}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){fb()});}else fb();
+ function fb(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(_){}ta.remove();}});
+</script>
+<script>(function(){if(!/^https?:/.test(location.protocol))return;var b=location.origin+location.pathname.replace(/iphone\/?[^/]*$/,'');var o='https://wonu7026.github.io/ppyok/';if(b===o)return;document.querySelectorAll('.sc-wrap [data-sccopy]').forEach(function(x){x.setAttribute('data-sccopy',x.getAttribute('data-sccopy').split(o).join(b));});document.querySelectorAll('.sc-wrap .sc-copy code').forEach(function(x){x.textContent=x.textContent.split(o).join(b);});})();</script>
+<!-- ===== /뾱 단축어 모음 ===== -->
+
 <section><h2>애플페이 결제를 가계부에 자동 기록</h2>
 <ol>
 <li>단축어 앱 → <b>자동화</b> → <b>+</b> → <b>지갑</b>을 고르세요. 기록할 카드를 선택하고 <b>즉시 실행</b>으로 두세요.</li>
